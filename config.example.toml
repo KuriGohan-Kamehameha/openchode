@@ -1,0 +1,62 @@
+# OpenCHODE configuration.
+#
+# One endpoint, three client protocols in (Anthropic /v1/messages, OpenAI
+# /v1/chat/completions, OpenAI /v1/responses), N backends out. Requests route
+# to a backend by matching the requested model name against each [[route]]
+# glob in order; first match wins.
+
+[server]
+host = "127.0.0.1"
+port = 8080
+# Optional: require clients to present this key (via `x-api-key` or
+# `Authorization: Bearer`). Omit to accept any key.
+# api_key = "sk-openchode-localonly"
+
+# --- backends: where requests are actually served -------------------------
+# wire = "openai"    -> talks OpenAI /v1/chat/completions upstream
+#                       (ollama, llama.cpp server, vLLM, OpenAI, ...).
+#                       base_url must include the /v1 segment.
+# wire = "anthropic" -> talks Anthropic /v1/messages upstream.
+#                       base_url is the bare API root.
+# api_key / api_key_env inject the upstream credential; if neither is set the
+# gateway forwards whatever key the client presented (passthrough).
+
+[[backend]]
+name = "local"
+wire = "openai"
+base_url = "http://localhost:11434/v1"     # ollama / llama.cpp / vLLM
+# api_key_env = "LOCAL_API_KEY"
+
+[[backend]]
+name = "openai"
+wire = "openai"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+
+[[backend]]
+name = "anthropic"
+wire = "anthropic"
+base_url = "https://api.anthropic.com"
+api_key_env = "ANTHROPIC_API_KEY"
+
+# --- routes: model-name glob -> backend (+ optional model rewrite) ---------
+
+[[route]]
+match = "claude-*"
+backend = "anthropic"
+
+[[route]]
+match = "gpt-*"
+backend = "openai"
+
+[[route]]
+match = "o[0-9]*"
+backend = "openai"
+
+# Catch-all: serve everything else from the local backend. Add `model = "..."`
+# to rewrite the model name sent upstream (e.g. map a Codex model id to a local
+# model).
+[[route]]
+match = "*"
+backend = "local"
+# model = "llama3.2"

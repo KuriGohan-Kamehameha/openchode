@@ -1,0 +1,29 @@
+[package]
+name = "openchode"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "OpenCHODE — Code Handling, Oversight, and Direction Endpoint: a multi-protocol LLM gateway that mimics the Anthropic (Claude Code), OpenAI Chat Completions, and OpenAI Responses (Codex) APIs and routes each request to a configurable backend."
+repository = "https://github.com/KuriGohan-Kamehameha/openchode"
+keywords = ["llm", "gateway", "anthropic", "openai", "proxy"]
+categories = ["command-line-utilities", "web-programming::http-server"]
+readme = "README.md"
+
+[dependencies]
+axum = { version = "0.7", features = ["json", "tokio"] }
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures = "0.3"
+async-stream = "0.3"
+eventsource-stream = "0.2"
+toml = "0.8"
+clap = { version = "4", features = ["derive", "env"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+globset = "0.4"
+
+[profile.release]
+lto = "thin"
+strip = true
